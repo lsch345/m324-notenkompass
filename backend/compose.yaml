@@ -3,11 +3,11 @@ services:
     image: postgres:18
     container_name: grade-compass-postgres
     environment:
-      POSTGRES_DB: gcdb
-      POSTGRES_USER: gcdbUser
-      POSTGRES_PASSWORD: gcdbPassword123!
+      POSTGRES_DB: ${DB_NAME:?DB_NAME fehlt}
+      POSTGRES_USER: ${DB_USER:?DB_USER fehlt}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD fehlt}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql
 

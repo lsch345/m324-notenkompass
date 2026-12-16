@@ -34,7 +34,12 @@
           },
           "configurations": {
             "production": {
-              "budgets": [
+  	      "optimization": {
+    	       "fonts": {
+                 "inline": false
+    	       }
+  	    },
+  	    "budgets": [
                 {
                   "type": "initial",
                   "maximumWarning": "500kB",
@@ -48,6 +53,7 @@
               ],
               "outputHashing": "all"
             },
+	    
             "development": {
               "optimization": false,
               "extractLicenses": false,
