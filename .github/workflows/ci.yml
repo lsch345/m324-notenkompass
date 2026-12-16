@@ -1,0 +1,28 @@
+﻿name: Backend CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: Backend Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Java 25 installieren
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Maven Tests ausführen
+        run: |
+          chmod +x backend/mvnw
+          cd backend
+          ./mvnw test
