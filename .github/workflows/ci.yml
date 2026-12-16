@@ -59,3 +59,39 @@ jobs:
           tags: |
             ghcr.io/lsch345/m324-notenkompass-backend:latest
             ghcr.io/lsch345/m324-notenkompass-backend:${{ github.sha }}
+
+  deploy:
+    name: Deployment vorbereiten
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: SSH-Verbindung vorbereiten
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SERVER_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Serververbindung testen
+        env:
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+        run: |
+          ssh -i ~/.ssh/deploy_key \
+            -o StrictHostKeyChecking=yes \
+            "$SERVER_USER@$SERVER_HOST" \
+            "echo 'SSH-Verbindung erfolgreich'"
+
+      - name: Deployment-Information anzeigen
+        run: |
+          echo "Docker Image:"
+          echo "ghcr.io/lsch345/m324-notenkompass-backend:${GITHUB_SHA}"
+          echo "Serververbindung erfolgreich."
+          echo "Container werden noch nicht gestartet."
